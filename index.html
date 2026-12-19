@@ -5,11 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <meta name="theme-color" content="#0b0f19"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
-  <title>TradeJournal — Victor</title>
+  <title>Process Journal</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -25,7 +22,10 @@
       --red: #ef4444;
       --red-bg: rgba(239,68,68,0.12);
       --blue: #3b82f6;
+      --blue-bg: rgba(59,130,246,0.12);
       --gold: #eab308;
+      --gold-bg: rgba(234,179,8,0.12);
+      --purple: #a78bfa;
       --radius: 14px;
       --mono: 'JetBrains Mono', monospace;
       --sans: 'Inter', system-ui, sans-serif;
@@ -45,19 +45,19 @@
     /* Top bar */
     .topbar {
       display:flex; align-items:center; justify-content:space-between;
-      padding: 12px 16px;
+      padding: 14px 16px;
       background: var(--bg2);
       border-bottom: 1px solid var(--border);
       flex-shrink:0;
     }
-    .logo { font-weight:700; font-size:17px; }
+    .logo { font-weight:700; font-size:17px; letter-spacing:-0.3px; }
     .logo span { color: var(--green); }
-    .bal { font-family:var(--mono); font-weight:600; font-size:14px; color:var(--green); background:var(--green-bg); padding:6px 12px; border-radius:20px; }
+    .top-right { font-size:12px; color:var(--text3); font-weight:500; }
 
     /* Content */
     .content {
       flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;
-      padding: 16px 16px 90px;
+      padding: 16px 16px 100px;
     }
 
     /* Bottom nav */
@@ -72,21 +72,21 @@
     .nav-btn {
       background:none; border:none; color:var(--text3);
       font-size:11px; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:3px;
-      padding:6px 10px; cursor:pointer;
+      padding:6px 12px; cursor:pointer; min-width:60px;
     }
     .nav-btn.active { color: var(--green); }
     .nav-btn svg { width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:2; }
     .nav-plus {
-      width:52px; height:52px; border-radius:50%;
+      width:54px; height:54px; border-radius:50%;
       background: var(--green); color:#000;
       display:flex; align-items:center; justify-content:center;
-      margin-top:-20px; box-shadow: 0 4px 20px rgba(34,197,94,0.4);
+      margin-top:-22px; box-shadow: 0 4px 20px rgba(34,197,94,0.45);
     }
     .nav-plus svg { stroke:#000; stroke-width:2.5; }
 
     .page { display:none; }
-    .page.active { display:block; animation: fade 0.25s ease; }
-    @keyframes fade { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
+    .page.active { display:block; animation: fade 0.22s ease; }
+    @keyframes fade { from{opacity:0; transform:translateY(5px)} to{opacity:1; transform:none} }
 
     /* Cards */
     .card {
@@ -97,11 +97,11 @@
       margin-bottom: 14px;
     }
     .card-title {
-      font-size:11px; text-transform:uppercase; letter-spacing:0.5px;
+      font-size:11px; text-transform:uppercase; letter-spacing:0.6px;
       color: var(--text3); font-weight:700; margin-bottom:12px;
     }
 
-    /* Stats */
+    /* Stats grid */
     .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
     .stat {
       background: var(--bg3);
@@ -109,117 +109,199 @@
       padding: 14px 10px;
       text-align:center;
     }
-    .stat-val { font-family:var(--mono); font-size:18px; font-weight:700; }
+    .stat-val { font-family:var(--mono); font-size:20px; font-weight:700; }
     .stat-val.green { color:var(--green); }
     .stat-val.red { color:var(--red); }
-    .stat-lbl { font-size:10px; color:var(--text3); margin-top:3px; text-transform:uppercase; letter-spacing:0.3px; }
+    .stat-val.gold { color:var(--gold); }
+    .stat-val.blue { color:var(--blue); }
+    .stat-lbl { font-size:10px; color:var(--text3); margin-top:4px; text-transform:uppercase; letter-spacing:0.3px; }
 
-    /* Form */
-    .field { margin-bottom:12px; }
-    .field label { display:block; font-size:12px; color:var(--text2); margin-bottom:5px; font-weight:500; }
+    /* Form elements */
+    .field { margin-bottom:14px; }
+    .field label { display:block; font-size:12px; color:var(--text2); margin-bottom:6px; font-weight:500; }
     .field input, .field select, .field textarea {
       width:100%; background:var(--bg3); border:1px solid var(--border);
       border-radius:10px; color:var(--text); font-size:15px;
       padding:12px 14px; font-family:var(--sans);
     }
-    .field input:focus, .field select:focus { outline:none; border-color:var(--blue); }
+    .field input:focus, .field select:focus, .field textarea:focus { outline:none; border-color:var(--blue); }
     .field input[type=number] { font-family:var(--mono); }
+    .field textarea { resize:vertical; min-height:70px; }
     .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 
+    /* Direction buttons */
     .dir-btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .dir-btn {
-      padding:13px; border-radius:10px; border:2px solid var(--border);
-      background:var(--bg3); color:var(--text3); font-weight:700; font-size:14px;
-      text-align:center; cursor:pointer;
+      padding:12px; border-radius:10px; text-align:center; font-weight:600;
+      background:var(--bg3); border:1px solid var(--border); color:var(--text2); cursor:pointer;
     }
-    .dir-btn.long.active { border-color:var(--green); background:var(--green-bg); color:var(--green); }
-    .dir-btn.short.active { border-color:var(--red); background:var(--red-bg); color:var(--red); }
+    .dir-btn.long.active { background:var(--green-bg); border-color:var(--green); color:var(--green); }
+    .dir-btn.short.active { background:var(--red-bg); border-color:var(--red); color:var(--red); }
 
+    /* Chip selectors */
+    .chips { display:flex; flex-wrap:wrap; gap:8px; }
+    .chip {
+      padding:8px 14px; border-radius:20px; font-size:13px; font-weight:500;
+      background:var(--bg3); border:1px solid var(--border); color:var(--text2); cursor:pointer;
+    }
+    .chip.active { background:var(--blue-bg); border-color:var(--blue); color:var(--blue); }
+    .chip.green.active { background:var(--green-bg); border-color:var(--green); color:var(--green); }
+    .chip.red.active { background:var(--red-bg); border-color:var(--red); color:var(--red); }
+    .chip.gold.active { background:var(--gold-bg); border-color:var(--gold); color:var(--gold); }
+
+    /* Buttons */
     .btn {
-      width:100%; padding:14px; border:none; border-radius:10px;
-      font-weight:700; font-size:15px; cursor:pointer;
+      width:100%; padding:14px; border:none; border-radius:12px;
+      font-size:15px; font-weight:600; cursor:pointer; font-family:var(--sans);
     }
-    .btn.primary { background:var(--blue); color:#fff; }
     .btn.success { background:var(--green); color:#000; }
-    .btn.ghost { background:var(--bg3); color:var(--text2); border:1px solid var(--border); }
-    .btn-row { display:flex; gap:10px; margin-top:14px; }
-    .btn-row .btn { flex:1; }
+    .btn.primary { background:var(--blue); color:#fff; }
+    .btn.ghost { background:transparent; border:1px solid var(--border); color:var(--text2); }
+    .btn:active { transform:scale(0.98); }
 
-    .result {
-      background:var(--bg3); border-radius:10px; padding:14px; margin-top:12px;
-    }
-    .result-row { display:flex; justify-content:space-between; padding:5px 0; font-size:13px; }
-    .result-row .lbl { color:var(--text2); }
-    .result-row .val { font-family:var(--mono); font-weight:600; }
-    .result-row .val.green { color:var(--green); }
-    .result-row .val.red { color:var(--red); }
-    .result-row .val.gold { color:var(--gold); }
-
+    /* Trade items */
     .trade-item {
-      display:flex; justify-content:space-between; align-items:center;
+      display:flex; align-items:center; gap:12px;
       padding:14px 0; border-bottom:1px solid var(--border); cursor:pointer;
     }
     .trade-item:last-child { border-bottom:none; }
-    .ti-pair { font-weight:700; font-size:15px; }
-    .ti-meta { font-size:12px; color:var(--text3); margin-top:2px; }
-    .ti-pl { font-family:var(--mono); font-weight:700; font-size:15px; }
-    .badge {
-      display:inline-block; font-size:9px; font-weight:700; text-transform:uppercase;
-      padding:2px 6px; border-radius:4px; margin-left:6px;
+    .trade-dir {
+      width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+      font-size:14px; font-weight:700; flex-shrink:0;
     }
-    .badge.long { background:var(--green-bg); color:var(--green); }
-    .badge.short { background:var(--red-bg); color:var(--red); }
+    .trade-dir.long { background:var(--green-bg); color:var(--green); }
+    .trade-dir.short { background:var(--red-bg); color:var(--red); }
+    .trade-info { flex:1; min-width:0; }
+    .trade-pair { font-weight:600; font-size:14px; }
+    .trade-meta { font-size:12px; color:var(--text3); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .trade-right { text-align:right; flex-shrink:0; }
+    .trade-r { font-family:var(--mono); font-weight:700; font-size:15px; }
+    .trade-r.pos { color:var(--green); }
+    .trade-r.neg { color:var(--red); }
+    .trade-plan { font-size:11px; margin-top:2px; }
+    .plan-yes { color:var(--green); }
+    .plan-partial { color:var(--gold); }
+    .plan-no { color:var(--red); }
 
-    .empty { text-align:center; padding:40px 20px; color:var(--text3); }
+    /* Filters */
     .filters { display:flex; gap:8px; overflow-x:auto; margin-bottom:14px; padding-bottom:2px; }
     .filter {
-      flex-shrink:0; padding:7px 14px; border-radius:20px;
-      border:1px solid var(--border); background:var(--bg3);
-      color:var(--text2); font-size:12px; font-weight:600; cursor:pointer;
+      padding:7px 14px; border-radius:20px; font-size:12px; font-weight:600;
+      background:var(--bg3); border:1px solid var(--border); color:var(--text3);
+      white-space:nowrap; cursor:pointer;
     }
     .filter.active { background:rgba(59,130,246,0.15); color:var(--blue); border-color:var(--blue); }
 
-    .toast {
-      position:fixed; bottom:90px; left:50%; transform:translateX(-50%) translateY(20px);
-      background:var(--bg3); border:1px solid var(--border); color:var(--text);
-      padding:12px 20px; border-radius:24px; font-size:13px; font-weight:500;
-      opacity:0; transition:all 0.3s; z-index:200; pointer-events:none;
-    }
-    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    /* Empty state */
+    .empty { text-align:center; padding:40px 20px; color:var(--text3); font-size:14px; }
 
-    /* Desktop improvements */
-    @media (min-width: 768px) {
-      .content { max-width: 680px; margin: 0 auto; padding-bottom: 40px; }
-      .bottom-nav { max-width: 680px; left:50%; transform:translateX(-50%); border-radius:16px 16px 0 0; }
-      .stats { grid-template-columns: repeat(4, 1fr); }
+    /* Modal / Detail */
+    .modal-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:200;
+      display:none; align-items:flex-end; justify-content:center;
+    }
+    .modal-overlay.show { display:flex; }
+    .modal {
+      background:var(--bg2); border-radius:20px 20px 0 0; width:100%; max-width:500px;
+      max-height:85vh; overflow-y:auto; padding:20px 16px calc(20px + env(safe-area-inset-bottom));
+      animation: slideUp 0.25s ease;
+    }
+    @keyframes slideUp { from{transform:translateY(40px);opacity:0} to{transform:none;opacity:1} }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+    .modal-title { font-weight:700; font-size:17px; }
+    .modal-close { background:none; border:none; color:var(--text3); font-size:24px; cursor:pointer; padding:4px 8px; }
+
+    /* Lesson highlight */
+    .lesson-box {
+      background:var(--bg3); border-left:3px solid var(--gold);
+      padding:12px 14px; border-radius:0 10px 10px 0; margin-top:10px;
+      font-size:13px; color:var(--text2);
+    }
+
+    /* Process score ring */
+    .score-row { display:flex; align-items:center; gap:16px; margin-bottom:8px; }
+    .score-circle {
+      width:64px; height:64px; border-radius:50%; border:4px solid var(--border);
+      display:flex; align-items:center; justify-content:center; flex-shrink:0;
+      font-family:var(--mono); font-weight:700; font-size:18px;
+    }
+    .score-circle.good { border-color:var(--green); color:var(--green); }
+    .score-circle.mid { border-color:var(--gold); color:var(--gold); }
+    .score-circle.bad { border-color:var(--red); color:var(--red); }
+
+    /* Toast */
+    .toast {
+      position:fixed; top:20px; left:50%; transform:translateX(-50%);
+      background:var(--bg3); border:1px solid var(--border); color:var(--text);
+      padding:10px 20px; border-radius:10px; font-size:13px; font-weight:500;
+      z-index:300; opacity:0; transition:opacity 0.25s; pointer-events:none;
+    }
+    .toast.show { opacity:1; }
+
+    /* Review cards */
+    .review-stat { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); }
+    .review-stat:last-child { border-bottom:none; }
+    .review-label { color:var(--text2); font-size:13px; }
+    .review-value { font-family:var(--mono); font-weight:600; font-size:14px; }
+
+    @media (min-width:680px) {
+      .bottom-nav { max-width:680px; left:50%; transform:translateX(-50%); border-radius:16px 16px 0 0; }
+      .content { max-width:680px; margin:0 auto; }
+      .topbar { max-width:680px; margin:0 auto; }
     }
   </style>
 </head>
 <body>
   <div class="app">
+    <!-- Top bar -->
     <div class="topbar">
-      <div class="logo">Trade<span>Journal</span></div>
-      <div class="bal" id="topBal">$0.00</div>
+      <div class="logo">Process<span>Journal</span></div>
+      <div class="top-right" id="topDate"></div>
     </div>
 
-    <div class="content" id="content">
+    <!-- Content -->
+    <div class="content">
       <!-- HOME -->
       <div class="page active" id="page-home">
+        <div class="card">
+          <div class="card-title">Process Score (Last 20 trades)</div>
+          <div class="score-row">
+            <div class="score-circle" id="processScore">—</div>
+            <div>
+              <div style="font-size:13px;color:var(--text2);margin-bottom:4px">Plan followed</div>
+              <div style="font-family:var(--mono);font-weight:600" id="planRate">—</div>
+              <div style="font-size:12px;color:var(--text3);margin-top:6px" id="scoreHint">Log trades to see your process quality</div>
+            </div>
+          </div>
+        </div>
+
         <div class="stats">
-          <div class="stat"><div class="stat-val green" id="sPL">+$0.00</div><div class="stat-lbl">Total P&L</div></div>
-          <div class="stat"><div class="stat-val" id="sWin">—</div><div class="stat-lbl">Win Rate</div></div>
-          <div class="stat"><div class="stat-val" id="sTrades">0</div><div class="stat-lbl">Trades</div></div>
-          <div class="stat"><div class="stat-val" id="sRR">—</div><div class="stat-lbl">Avg R:R</div></div>
+          <div class="stat">
+            <div class="stat-val blue" id="sTrades">0</div>
+            <div class="stat-lbl">Total Trades</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val gold" id="sOpen">0</div>
+            <div class="stat-lbl">Open</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val green" id="sWinRate">—</div>
+            <div class="stat-lbl">Win Rate</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" id="sAvgR">—</div>
+            <div class="stat-lbl">Avg R</div>
+          </div>
         </div>
 
         <div class="card">
-          <div class="card-title">Equity Curve</div>
-          <canvas id="equityChart" height="180"></canvas>
+          <div class="card-title">Recent Lessons</div>
+          <div id="recentLessons"><div class="empty">No lessons yet. Close a trade and write one.</div></div>
         </div>
 
         <div class="card">
-          <div class="card-title">Recent Trades</div>
-          <div id="recentTrades"><div class="empty">No trades yet</div></div>
+          <div class="card-title">Open Trades</div>
+          <div id="openTrades"><div class="empty">No open trades</div></div>
         </div>
       </div>
 
@@ -230,6 +312,7 @@
           <div class="filter" data-f="open">Open</div>
           <div class="filter" data-f="win">Wins</div>
           <div class="filter" data-f="loss">Losses</div>
+          <div class="filter" data-f="broke">Broke Plan</div>
         </div>
         <div id="journalList"><div class="empty">No trades yet</div></div>
       </div>
@@ -237,7 +320,8 @@
       <!-- NEW TRADE -->
       <div class="page" id="page-new">
         <div class="card">
-          <div class="card-title">New Trade</div>
+          <div class="card-title">Log New Trade</div>
+
           <div class="field">
             <label>Pair</label>
             <select id="pair">
@@ -245,15 +329,15 @@
               <option value="EURUSD">EURUSD</option>
               <option value="GBPUSD">GBPUSD</option>
               <option value="USDJPY">USDJPY</option>
+              <option value="GBPJPY">GBPJPY</option>
+              <option value="EURJPY">EURJPY</option>
               <option value="AUDUSD">AUDUSD</option>
               <option value="USDCAD">USDCAD</option>
-              <option value="USDCHF">USDCHF</option>
-              <option value="NZDUSD">NZDUSD</option>
-              <option value="EURGBP">EURGBP</option>
-              <option value="EURJPY">EURJPY</option>
-              <option value="GBPJPY">GBPJPY</option>
+              <option value="NAS100">NAS100</option>
+              <option value="US30">US30</option>
             </select>
           </div>
+
           <div class="field">
             <label>Direction</label>
             <div class="dir-btns">
@@ -261,412 +345,440 @@
               <div class="dir-btn short" data-dir="short">▼ Short</div>
             </div>
           </div>
+
+          <div class="field">
+            <label>Setup</label>
+            <div class="chips" id="setupChips">
+              <div class="chip active" data-v="Breakout">Breakout</div>
+              <div class="chip" data-v="Pullback">Pullback</div>
+              <div class="chip" data-v="Reversal">Reversal</div>
+              <div class="chip" data-v="News">News</div>
+              <div class="chip" data-v="Supply/Demand">S/D</div>
+              <div class="chip" data-v="Other">Other</div>
+            </div>
+          </div>
+
           <div class="row">
-            <div class="field"><label>Entry</label><input type="number" id="entry" step="any" placeholder="0.00"></div>
-            <div class="field"><label>Stop Loss</label><input type="number" id="sl" step="any" placeholder="0.00"></div>
+            <div class="field">
+              <label>Planned Risk (R)</label>
+              <input type="number" id="plannedR" step="0.1" value="1" min="0.1">
+            </div>
+            <div class="field">
+              <label>Actual Risk used (R)</label>
+              <input type="number" id="actualR" step="0.1" value="1" min="0.1">
+            </div>
           </div>
-          <div class="row">
-            <div class="field"><label>Take Profit</label><input type="number" id="tp" step="any" placeholder="0.00"></div>
-            <div class="field"><label>Lot Size</label><input type="number" id="lot" step="0.01" min="0.01" value="0.01"></div>
+
+          <div class="field">
+            <label>Emotion at entry</label>
+            <div class="chips" id="emotionChips">
+              <div class="chip active" data-v="Calm">Calm</div>
+              <div class="chip" data-v="Confident">Confident</div>
+              <div class="chip" data-v="FOMO">FOMO</div>
+              <div class="chip" data-v="Anxious">Anxious</div>
+              <div class="chip" data-v="Revenge">Revenge</div>
+              <div class="chip" data-v="Bored">Bored</div>
+            </div>
           </div>
-          <div class="result" id="preview">
-            <div class="result-row"><span class="lbl">Risk</span><span class="val red" id="pRisk">—</span></div>
-            <div class="result-row"><span class="lbl">Reward</span><span class="val green" id="pReward">—</span></div>
-            <div class="result-row"><span class="lbl">R:R</span><span class="val gold" id="pRR">—</span></div>
-            <div class="result-row"><span class="lbl">Pips to SL</span><span class="val" id="pPips">—</span></div>
-          </div>
-          <div class="field" style="margin-top:12px">
+
+          <div class="field">
             <label>Notes (optional)</label>
-            <textarea id="notes" rows="2" placeholder="APA setup, liquidity taken, etc."></textarea>
+            <textarea id="notes" placeholder="Why this setup? Key levels? Anything you want to remember..."></textarea>
           </div>
-          <button class="btn success" id="openTradeBtn" style="margin-top:8px">Open Trade</button>
+
+          <button class="btn success" id="openTradeBtn">Open Trade</button>
         </div>
       </div>
 
-      <!-- CALCULATOR -->
-      <div class="page" id="page-calc">
+      <!-- REVIEW -->
+      <div class="page" id="page-review">
         <div class="card">
-          <div class="card-title">1 · Position Size Calculator</div>
-          <div class="field">
-            <label>Pair</label>
-            <select id="cPair">
-              <option value="XAUUSD">XAUUSD (Gold)</option>
-              <option value="EURUSD">EURUSD</option>
-              <option value="GBPUSD">GBPUSD</option>
-              <option value="USDJPY">USDJPY</option>
-              <option value="AUDUSD">AUDUSD</option>
-              <option value="USDCAD">USDCAD</option>
-              <option value="USDCHF">USDCHF</option>
-              <option value="NZDUSD">NZDUSD</option>
-              <option value="EURJPY">EURJPY</option>
-              <option value="GBPJPY">GBPJPY</option>
-            </select>
+          <div class="card-title">Process Overview</div>
+          <div class="review-stat">
+            <span class="review-label">Trades logged</span>
+            <span class="review-value" id="rTotal">0</span>
           </div>
-          <div class="row">
-            <div class="field"><label>Account Balance ($)</label><input type="number" id="cBal" value="4" step="0.01"></div>
-            <div class="field"><label>Risk Amount ($)</label><input type="number" id="cRisk" value="1" step="0.01"></div>
+          <div class="review-stat">
+            <span class="review-label">Plan followed rate</span>
+            <span class="review-value" id="rPlan">—</span>
           </div>
-          <div class="row">
-            <div class="field"><label>Entry Price</label><input type="number" id="cEntry" step="any" placeholder="e.g. 2650.50"></div>
-            <div class="field"><label>Stop Loss</label><input type="number" id="cSL" step="any" placeholder="e.g. 2645.00"></div>
+          <div class="review-stat">
+            <span class="review-label">Avg R result</span>
+            <span class="review-value" id="rAvgR">—</span>
           </div>
-          <button class="btn primary" id="calcLotBtn">Calculate Lot Size</button>
-          <div class="result" id="lotResult" style="display:none">
-            <div class="result-row"><span class="lbl">Recommended Lot</span><span class="val gold" id="recLot">—</span></div>
-            <div class="result-row"><span class="lbl">Risk in $</span><span class="val red" id="recRisk">—</span></div>
-            <div class="result-row"><span class="lbl">Pips to SL</span><span class="val" id="recPips">—</span></div>
+          <div class="review-stat">
+            <span class="review-label">Win rate</span>
+            <span class="review-value" id="rWin">—</span>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-title">2 · Pip Value</div>
-          <div class="row">
-            <div class="field">
-              <label>Pair</label>
-              <select id="pvPair">
-                <option value="XAUUSD">XAUUSD</option>
-                <option value="EURUSD">EURUSD</option>
-                <option value="GBPUSD">GBPUSD</option>
-                <option value="USDJPY">USDJPY</option>
-                <option value="AUDUSD">AUDUSD</option>
-                <option value="EURJPY">EURJPY</option>
-                <option value="GBPJPY">GBPJPY</option>
-              </select>
-            </div>
-            <div class="field"><label>Lot Size</label><input type="number" id="pvLot" value="0.01" step="0.01"></div>
-          </div>
-          <button class="btn primary" id="calcPVBtn">Calculate</button>
-          <div class="result" id="pvResult" style="display:none">
-            <div class="result-row"><span class="lbl">Value per pip</span><span class="val gold" id="pvOne">—</span></div>
-            <div class="result-row"><span class="lbl">Per 10 pips</span><span class="val" id="pvTen">—</span></div>
-            <div class="result-row"><span class="lbl">Per 100 pips</span><span class="val green" id="pvHundred">—</span></div>
-          </div>
+          <div class="card-title">By Setup</div>
+          <div id="bySetup"><div class="empty">Need more closed trades</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">When you break the plan</div>
+          <div id="brokePlan"><div class="empty">No broken-plan trades yet</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Emotion patterns</div>
+          <div id="byEmotion"><div class="empty">Need more data</div></div>
         </div>
       </div>
 
       <!-- SETTINGS -->
       <div class="page" id="page-settings">
         <div class="card">
-          <div class="card-title">Account Balance</div>
-          <div style="font-family:var(--mono); font-size:24px; font-weight:700; color:var(--green); margin-bottom:12px" id="setBal">$0.00</div>
-          <div class="row">
-            <div class="field" style="margin:0"><label>Deposit</label><input type="number" id="depAmt" step="0.01" placeholder="0.00"></div>
-            <div class="field" style="margin:0"><label>Withdraw</label><input type="number" id="wdAmt" step="0.01" placeholder="0.00"></div>
-          </div>
-          <div class="btn-row">
-            <button class="btn success" id="depBtn">+ Deposit</button>
-            <button class="btn ghost" id="wdBtn">− Withdraw</button>
-          </div>
-        </div>
-
-        <div class="card">
           <div class="card-title">Data</div>
-          <button class="btn ghost" id="exportBtn" style="margin-bottom:10px">Export JSON Backup</button>
-          <button class="btn ghost" style="color:var(--red)" id="clearBtn">Clear All Data</button>
+          <button class="btn primary" id="exportBtn" style="margin-bottom:10px">Export JSON Backup</button>
+          <button class="btn ghost" id="clearBtn">Clear All Data</button>
+        </div>
+        <div class="card">
+          <div class="card-title">About</div>
+          <p style="font-size:13px;color:var(--text2);line-height:1.6">
+            This journal is built for process, not profit chasing.<br><br>
+            Track: Setup quality • Plan adherence • Emotion • Risk discipline • Lessons.<br><br>
+            Small consistent process wins compound into real skill.
+          </p>
         </div>
       </div>
     </div>
 
+    <!-- Bottom nav -->
     <nav class="bottom-nav">
       <button class="nav-btn active" data-page="home">
-        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         Home
       </button>
       <button class="nav-btn" data-page="journal">
-        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
         Journal
       </button>
       <button class="nav-btn" data-page="new">
         <div class="nav-plus"><svg viewBox="0 0 24 24" width="26" height="26"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
       </button>
-      <button class="nav-btn" data-page="calc">
-        <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/></svg>
-        Calc
+      <button class="nav-btn" data-page="review">
+        <svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+        Review
       </button>
       <button class="nav-btn" data-page="settings">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-        Settings
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        More
       </button>
     </nav>
+  </div>
+
+  <!-- Close Trade Modal -->
+  <div class="modal-overlay" id="closeModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Close Trade</div>
+        <button class="modal-close" id="closeModalX">×</button>
+      </div>
+      <div id="closeTradeInfo" style="margin-bottom:16px;font-size:13px;color:var(--text2)"></div>
+
+      <div class="field">
+        <label>Result in R (e.g. 1.5 or -1)</label>
+        <input type="number" id="closeR" step="0.1" placeholder="1.5">
+      </div>
+
+      <div class="field">
+        <label>Did you follow the plan?</label>
+        <div class="chips" id="planChips">
+          <div class="chip green active" data-v="Yes">Yes</div>
+          <div class="chip gold" data-v="Partial">Partial</div>
+          <div class="chip red" data-v="No">No</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>One lesson (most important)</label>
+        <textarea id="closeLesson" placeholder="What will you do differently or keep doing?"></textarea>
+      </div>
+
+      <button class="btn success" id="confirmCloseBtn">Save & Close Trade</button>
+    </div>
+  </div>
+
+  <!-- Trade Detail Modal -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Trade Detail</div>
+        <button class="modal-close" id="detailModalX">×</button>
+      </div>
+      <div id="detailContent"></div>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
-    // ========== FIREBASE (your config) ==========
-    const FBCFG = {
-      apiKey: "AIzaSyDSYtuXttXhBCFJm0UIKQde3qvgtReL2bg",
-      authDomain: "tradejournal-datas.firebaseapp.com",
-      projectId: "tradejournal-datas",
-      storageBucket: "tradejournal-datas.firebasestorage.app",
-      messagingSenderId: "253929852680",
-      appId: "1:253929852680:web:4984f2cf443e1d011526bd"
-    };
-    firebase.initializeApp(FBCFG);
-    const db = firebase.firestore();
-    const auth = firebase.auth();
-
     // ========== DATA ==========
-    let trades = JSON.parse(localStorage.getItem('tj_trades') || '[]');
-    let balance = parseFloat(localStorage.getItem('tj_balance') || '4');
-    let direction = 'long';
-    let equityChart = null;
+    let trades = JSON.parse(localStorage.getItem('pj_trades') || '[]');
+    let currentCloseId = null;
 
-    // Pip size & value per standard lot (approximate real values)
-    const PIP_DATA = {
-      XAUUSD: { size: 0.01, value: 1 },      // $1 per 0.01 move per 0.01 lot? Wait → corrected below
-      EURUSD: { size: 0.0001, value: 10 },
-      GBPUSD: { size: 0.0001, value: 10 },
-      AUDUSD: { size: 0.0001, value: 10 },
-      NZDUSD: { size: 0.0001, value: 10 },
-      USDCAD: { size: 0.0001, value: 10 },
-      USDCHF: { size: 0.0001, value: 10 },
-      USDJPY: { size: 0.01, value: 9.1 },    // approx
-      EURJPY: { size: 0.01, value: 9.1 },
-      GBPJPY: { size: 0.01, value: 9.1 },
-      EURGBP: { size: 0.0001, value: 12.5 }
-    };
-
-    // Correct pip value for Standard account
-    function getPipValue(pair, lots = 1) {
-      const d = PIP_DATA[pair] || { size: 0.0001, value: 10 };
-      // For Gold: most brokers → $1 per pip (0.01) on 0.01 lot? 
-      // Actually standard is: 1 standard lot XAUUSD ≈ $1 per 0.01 move
-      if (pair === 'XAUUSD') return 1 * lots; // $1 per 0.01 move per 1.00 lot → so 0.01 lot = $0.01 per pip
-      return d.value * lots;
-    }
-
-    function getPipDistance(entry, sl, pair) {
-      const d = PIP_DATA[pair] || { size: 0.0001 };
-      return Math.abs(entry - sl) / d.size;
-    }
-
-    function fmt(n, d = 2) {
-      return isNaN(n) ? '0.00' : Number(n).toFixed(d);
-    }
-
+    // ========== HELPERS ==========
+    function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+    function fmt(n, d=1) { return Number(n).toFixed(d); }
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2500);
+      setTimeout(() => t.classList.remove('show'), 2200);
     }
-
     function save() {
-      localStorage.setItem('tj_trades', JSON.stringify(trades));
-      localStorage.setItem('tj_balance', balance);
-      updateUI();
+      localStorage.setItem('pj_trades', JSON.stringify(trades));
+      updateAll();
+    }
+    function getActiveChip(containerId) {
+      const el = document.querySelector(`#${containerId} .chip.active`);
+      return el ? el.dataset.v : '';
+    }
+    function setChipGroup(containerId, value) {
+      document.querySelectorAll(`#${containerId} .chip`).forEach(c => {
+        c.classList.toggle('active', c.dataset.v === value);
+      });
     }
 
-    // ========== UI ==========
-    function updateUI() {
-      document.getElementById('topBal').textContent = '$' + fmt(balance);
-      document.getElementById('setBal').textContent = '$' + fmt(balance);
+    // ========== CHIP TOGGLES ==========
+    document.querySelectorAll('.chips').forEach(group => {
+      group.addEventListener('click', e => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        group.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+      });
+    });
 
-      const closed = trades.filter(t => t.status === 'closed');
-      const wins = closed.filter(t => t.pl > 0);
-      const totalPL = closed.reduce((s, t) => s + t.pl, 0);
-      const winRate = closed.length ? (wins.length / closed.length * 100) : 0;
-      const avgRR = closed.length ? closed.reduce((s, t) => s + (t.rr || 0), 0) / closed.length : 0;
+    // Direction buttons
+    document.querySelectorAll('.dir-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.dir-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
 
-      document.getElementById('sPL').textContent = (totalPL >= 0 ? '+' : '') + '$' + fmt(totalPL);
-      document.getElementById('sPL').className = 'stat-val ' + (totalPL >= 0 ? 'green' : 'red');
-      document.getElementById('sWin').textContent = closed.length ? fmt(winRate, 1) + '%' : '—';
-      document.getElementById('sTrades').textContent = trades.length;
-      document.getElementById('sRR').textContent = avgRR ? '1:' + fmt(avgRR, 1) : '—';
+    // ========== NAVIGATION ==========
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const page = btn.dataset.page;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('page-' + page).classList.add('active');
+        if (page === 'review') renderReview();
+        if (page === 'journal') renderJournal();
+      });
+    });
 
-      // Recent trades
-      const recent = [...trades].reverse().slice(0, 5);
-      const recentEl = document.getElementById('recentTrades');
-      if (!recent.length) {
-        recentEl.innerHTML = '<div class="empty">No trades yet</div>';
-      } else {
-        recentEl.innerHTML = recent.map(t => tradeHTML(t)).join('');
+    // ========== OPEN TRADE ==========
+    document.getElementById('openTradeBtn').addEventListener('click', () => {
+      const pair = document.getElementById('pair').value;
+      const dir = document.querySelector('.dir-btn.active').dataset.dir;
+      const setup = getActiveChip('setupChips');
+      const plannedR = parseFloat(document.getElementById('plannedR').value) || 1;
+      const actualR = parseFloat(document.getElementById('actualR').value) || plannedR;
+      const emotion = getActiveChip('emotionChips');
+      const notes = document.getElementById('notes').value.trim();
+
+      if (actualR > plannedR * 1.5) {
+        if (!confirm('You are risking significantly more than planned. Continue anyway?')) return;
       }
 
-      // Journal
-      renderJournal();
+      const trade = {
+        id: uid(),
+        ts: Date.now(),
+        pair,
+        dir,
+        setup,
+        plannedR,
+        actualR,
+        emotion,
+        notes,
+        status: 'open',
+        resultR: null,
+        planFollowed: null,
+        lesson: ''
+      };
+      trades.push(trade);
+      save();
+      showToast('Trade opened');
 
-      // Chart
-      renderChart();
+      // Reset form a bit
+      document.getElementById('notes').value = '';
+      document.getElementById('plannedR').value = '1';
+      document.getElementById('actualR').value = '1';
+      setChipGroup('emotionChips', 'Calm');
+
+      // Go to home
+      document.querySelector('[data-page="home"]').click();
+    });
+
+    // ========== CLOSE TRADE ==========
+    function openCloseModal(id) {
+      const t = trades.find(x => x.id === id);
+      if (!t || t.status !== 'open') return;
+      currentCloseId = id;
+      document.getElementById('closeTradeInfo').innerHTML =
+        `<strong>${t.pair}</strong> ${t.dir.toUpperCase()} · ${t.setup} · Planned ${t.plannedR}R`;
+      document.getElementById('closeR').value = '';
+      setChipGroup('planChips', 'Yes');
+      document.getElementById('closeLesson').value = '';
+      document.getElementById('closeModal').classList.add('show');
     }
 
+    document.getElementById('closeModalX').addEventListener('click', () => {
+      document.getElementById('closeModal').classList.remove('show');
+    });
+    document.getElementById('confirmCloseBtn').addEventListener('click', () => {
+      const t = trades.find(x => x.id === currentCloseId);
+      if (!t) return;
+      const r = parseFloat(document.getElementById('closeR').value);
+      if (isNaN(r)) return showToast('Enter a valid R result');
+
+      t.resultR = r;
+      t.planFollowed = getActiveChip('planChips');
+      t.lesson = document.getElementById('closeLesson').value.trim();
+      t.status = 'closed';
+      t.closedAt = Date.now();
+      save();
+      document.getElementById('closeModal').classList.remove('show');
+      showToast('Trade closed — lesson saved');
+    });
+
+    // ========== DETAIL ==========
+    function openDetail(id) {
+      const t = trades.find(x => x.id === id);
+      if (!t) return;
+      const date = new Date(t.ts).toLocaleString();
+      let html = `
+        <div style="margin-bottom:12px">
+          <div style="font-size:18px;font-weight:700">${t.pair} <span style="color:${t.dir==='long'? 'var(--green)':'var(--red)'}">${t.dir.toUpperCase()}</span></div>
+          <div style="font-size:12px;color:var(--text3)">${date}</div>
+        </div>
+        <div class="review-stat"><span class="review-label">Setup</span><span class="review-value">${t.setup}</span></div>
+        <div class="review-stat"><span class="review-label">Emotion</span><span class="review-value">${t.emotion}</span></div>
+        <div class="review-stat"><span class="review-label">Planned Risk</span><span class="review-value">${t.plannedR}R</span></div>
+        <div class="review-stat"><span class="review-label">Actual Risk</span><span class="review-value">${t.actualR}R</span></div>
+      `;
+      if (t.status === 'closed') {
+        const rClass = t.resultR >= 0 ? 'pos' : 'neg';
+        html += `
+          <div class="review-stat"><span class="review-label">Result</span><span class="review-value trade-r ${rClass}">${t.resultR > 0 ? '+' : ''}${t.resultR}R</span></div>
+          <div class="review-stat"><span class="review-label">Plan followed</span><span class="review-value plan-${t.planFollowed.toLowerCase()}">${t.planFollowed}</span></div>
+        `;
+        if (t.lesson) html += `<div class="lesson-box"><strong>Lesson:</strong> ${t.lesson}</div>`;
+      } else {
+        html += `<button class="btn success" style="margin-top:16px" onclick="openCloseModal('${t.id}');document.getElementById('detailModal').classList.remove('show')">Close this trade</button>`;
+      }
+      if (t.notes) html += `<div style="margin-top:14px;font-size:13px;color:var(--text2)"><strong>Notes:</strong> ${t.notes}</div>`;
+      document.getElementById('detailContent').innerHTML = html;
+      document.getElementById('detailModal').classList.add('show');
+    }
+    document.getElementById('detailModalX').addEventListener('click', () => {
+      document.getElementById('detailModal').classList.remove('show');
+    });
+
+    // ========== RENDER ==========
     function tradeHTML(t) {
-      const plClass = t.pl > 0 ? 'green' : t.pl < 0 ? 'red' : '';
+      const isOpen = t.status === 'open';
+      const rText = isOpen ? 'OPEN' : `${t.resultR > 0 ? '+' : ''}${fmt(t.resultR)}R`;
+      const rClass = isOpen ? '' : (t.resultR >= 0 ? 'pos' : 'neg');
+      const planClass = t.planFollowed === 'Yes' ? 'plan-yes' : t.planFollowed === 'Partial' ? 'plan-partial' : t.planFollowed === 'No' ? 'plan-no' : '';
+      const planText = t.planFollowed ? t.planFollowed : '';
       return `
-        <div class="trade-item" onclick="viewTrade('${t.id}')">
-          <div>
-            <div class="ti-pair">${t.pair} <span class="badge \( {t.dir}"> \){t.dir}</span></div>
-            <div class="ti-meta">${t.date} · ${t.lots} lots</div>
+        <div class="trade-item" onclick="openDetail('${t.id}')">
+          <div class="trade-dir ${t.dir}">${t.dir === 'long' ? '▲' : '▼'}</div>
+          <div class="trade-info">
+            <div class="trade-pair">${t.pair} · ${t.setup}</div>
+            <div class="trade-meta">${t.emotion}${t.notes ? ' · ' + t.notes.slice(0,40) : ''}</div>
           </div>
-          <div class="ti-pl \( {plClass}"> \){t.status === 'open' ? 'OPEN' : (t.pl >= 0 ? '+' : '') + '$' + fmt(t.pl)}</div>
-        </div>`;
+          <div class="trade-right">
+            <div class="trade-r ${rClass}">${rText}</div>
+            <div class="trade-plan ${planClass}">${planText}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateAll() {
+      // Date
+      document.getElementById('topDate').textContent = new Date().toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'});
+
+      const closed = trades.filter(t => t.status === 'closed');
+      const open = trades.filter(t => t.status === 'open');
+      const wins = closed.filter(t => t.resultR > 0);
+      const last20 = closed.slice(-20);
+
+      // Process score: % of last 20 that followed plan (Yes or Partial)
+      let score = '—';
+      let scoreClass = '';
+      if (last20.length >= 5) {
+        const good = last20.filter(t => t.planFollowed === 'Yes' || t.planFollowed === 'Partial').length;
+        score = Math.round((good / last20.length) * 100);
+        scoreClass = score >= 75 ? 'good' : score >= 50 ? 'mid' : 'bad';
+      }
+      const scoreEl = document.getElementById('processScore');
+      scoreEl.textContent = score === '—' ? '—' : score;
+      scoreEl.className = 'score-circle ' + scoreClass;
+
+      const planYes = closed.filter(t => t.planFollowed === 'Yes').length;
+      const planRate = closed.length ? Math.round((planYes / closed.length) * 100) + '%' : '—';
+      document.getElementById('planRate').textContent = planRate;
+      document.getElementById('scoreHint').textContent = last20.length < 5
+        ? `Need ${5 - last20.length} more closed trades for score`
+        : score >= 75 ? 'Solid process. Keep it.' : score >= 50 ? 'Room to tighten discipline' : 'Focus on following the plan';
+
+      document.getElementById('sTrades').textContent = trades.length;
+      document.getElementById('sOpen').textContent = open.length;
+      document.getElementById('sWinRate').textContent = closed.length ? Math.round((wins.length / closed.length) * 100) + '%' : '—';
+      const avgR = closed.length ? closed.reduce((s,t) => s + t.resultR, 0) / closed.length : null;
+      const avgEl = document.getElementById('sAvgR');
+      if (avgR !== null) {
+        avgEl.textContent = (avgR > 0 ? '+' : '') + fmt(avgR);
+        avgEl.className = 'stat-val ' + (avgR >= 0 ? 'green' : 'red');
+      } else {
+        avgEl.textContent = '—';
+        avgEl.className = 'stat-val';
+      }
+
+      // Recent lessons
+      const withLesson = closed.filter(t => t.lesson).reverse().slice(0, 5);
+      const lessonsEl = document.getElementById('recentLessons');
+      if (!withLesson.length) {
+        lessonsEl.innerHTML = '<div class="empty">No lessons yet. Close a trade and write one.</div>';
+      } else {
+        lessonsEl.innerHTML = withLesson.map(t => `
+          <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+            <div style="font-size:12px;color:var(--text3)">${t.pair} · ${t.setup} · ${t.resultR > 0 ? '+' : ''}${t.resultR}R</div>
+            <div style="font-size:13px;margin-top:3px">${t.lesson}</div>
+          </div>
+        `).join('');
+      }
+
+      // Open trades
+      const openEl = document.getElementById('openTrades');
+      if (!open.length) openEl.innerHTML = '<div class="empty">No open trades</div>';
+      else openEl.innerHTML = open.map(t => tradeHTML(t)).join('');
+
+      renderJournal();
     }
 
     function renderJournal() {
       const filter = document.querySelector('.filter.active')?.dataset.f || 'all';
       let list = [...trades].reverse();
       if (filter === 'open') list = list.filter(t => t.status === 'open');
-      if (filter === 'win') list = list.filter(t => t.pl > 0);
-      if (filter === 'loss') list = list.filter(t => t.pl < 0);
+      if (filter === 'win') list = list.filter(t => t.resultR > 0);
+      if (filter === 'loss') list = list.filter(t => t.resultR < 0);
+      if (filter === 'broke') list = list.filter(t => t.planFollowed === 'No');
 
       const el = document.getElementById('journalList');
-      if (!list.length) el.innerHTML = '<div class="empty">No trades yet</div>';
+      if (!list.length) el.innerHTML = '<div class="empty">No trades match this filter</div>';
       else el.innerHTML = list.map(t => tradeHTML(t)).join('');
     }
-
-    function renderChart() {
-      const closed = trades.filter(t => t.status === 'closed').sort((a,b) => a.ts - b.ts);
-      let equity = [balance - closed.reduce((s,t) => s + t.pl, 0)];
-      closed.forEach(t => equity.push(equity[equity.length-1] + t.pl));
-
-      const ctx = document.getElementById('equityChart').getContext('2d');
-      if (equityChart) equityChart.destroy();
-      equityChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: equity.map((_,i) => i),
-          datasets: [{
-            data: equity,
-            borderColor: '#22c55e',
-            backgroundColor: 'rgba(34,197,94,0.08)',
-            fill: true,
-            tension: 0.3,
-            pointRadius: 0
-          }]
-        },
-        options: {
-          responsive: true,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { display: false },
-            y: { grid: { color: '#1f2a3c' }, ticks: { color: '#64748b' } }
-          }
-        }
-      });
-    }
-
-    // ========== EVENTS ==========
-    // Navigation
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('page-' + btn.dataset.page).classList.add('active');
-      });
-    });
-
-    // Direction
-    document.querySelectorAll('.dir-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.dir-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        direction = btn.dataset.dir;
-        updatePreview();
-      });
-    });
-
-    // Live preview on New Trade
-    ['entry','sl','tp','lot','pair'].forEach(id => {
-      document.getElementById(id).addEventListener('input', updatePreview);
-    });
-
-    function updatePreview() {
-      const pair = document.getElementById('pair').value;
-      const entry = parseFloat(document.getElementById('entry').value) || 0;
-      const sl = parseFloat(document.getElementById('sl').value) || 0;
-      const tp = parseFloat(document.getElementById('tp').value) || 0;
-      const lots = parseFloat(document.getElementById('lot').value) || 0;
-
-      if (!entry || !sl || !lots) {
-        document.getElementById('pRisk').textContent = '—';
-        document.getElementById('pReward').textContent = '—';
-        document.getElementById('pRR').textContent = '—';
-        document.getElementById('pPips').textContent = '—';
-        return;
-      }
-
-      const pips = getPipDistance(entry, sl, pair);
-      const pipVal = getPipValue(pair, lots);
-      const risk = pips * pipVal;
-      const tpPips = tp ? getPipDistance(entry, tp, pair) : 0;
-      const reward = tpPips * pipVal;
-      const rr = risk > 0 ? reward / risk : 0;
-
-      document.getElementById('pRisk').textContent = '$' + fmt(risk);
-      document.getElementById('pReward').textContent = '$' + fmt(reward);
-      document.getElementById('pRR').textContent = rr ? '1:' + fmt(rr, 2) : '—';
-      document.getElementById('pPips').textContent = fmt(pips, 1);
-    }
-
-    // Open Trade
-    document.getElementById('openTradeBtn').addEventListener('click', () => {
-      const pair = document.getElementById('pair').value;
-      const entry = parseFloat(document.getElementById('entry').value);
-      const sl = parseFloat(document.getElementById('sl').value);
-      const tp = parseFloat(document.getElementById('tp').value) || null;
-      const lots = parseFloat(document.getElementById('lot').value);
-      const notes = document.getElementById('notes').value;
-
-      if (!entry || !sl || !lots) return showToast('Fill Entry, SL and Lot Size');
-
-      const pips = getPipDistance(entry, sl, pair);
-      const risk = pips * getPipValue(pair, lots);
-      const rr = tp ? getPipDistance(entry, tp, pair) / pips : 0;
-
-      const trade = {
-        id: Date.now().toString(),
-        pair, dir: direction, entry, sl, tp, lots,
-        risk, rr, notes,
-        status: 'open',
-        pl: 0,
-        date: new Date().toLocaleDateString(),
-        ts: Date.now()
-      };
-
-      trades.push(trade);
-      save();
-      showToast('Trade opened');
-      // clear form
-      document.getElementById('entry').value = '';
-      document.getElementById('sl').value = '';
-      document.getElementById('tp').value = '';
-      document.getElementById('notes').value = '';
-      updatePreview();
-    });
-
-    // Calculator - Lot Size
-    document.getElementById('calcLotBtn').addEventListener('click', () => {
-      const pair = document.getElementById('cPair').value;
-      const riskAmt = parseFloat(document.getElementById('cRisk').value) || 1;
-      const entry = parseFloat(document.getElementById('cEntry').value);
-      const sl = parseFloat(document.getElementById('cSL').value);
-
-      if (!entry || !sl) return showToast('Enter Entry and SL');
-
-      const pips = getPipDistance(entry, sl, pair);
-      const pipValPerLot = getPipValue(pair, 1);
-      const lots = riskAmt / (pips * pipValPerLot);
-      const finalLots = Math.max(0.01, Math.floor(lots * 100) / 100);
-
-      document.getElementById('lotResult').style.display = 'block';
-      document.getElementById('recLot').textContent = finalLots.toFixed(2);
-      document.getElementById('recRisk').textContent = '$' + fmt(finalLots * pips * pipValPerLot);
-      document.getElementById('recPips').textContent = fmt(pips, 1);
-    });
-
-    // Pip Value
-    document.getElementById('calcPVBtn').addEventListener('click', () => {
-      const pair = document.getElementById('pvPair').value;
-      const lots = parseFloat(document.getElementById('pvLot').value) || 0.01;
-      const pv = getPipValue(pair, lots);
-
-      document.getElementById('pvResult').style.display = 'block';
-      document.getElementById('pvOne').textContent = '$' + fmt(pv);
-      document.getElementById('pvTen').textContent = '$' + fmt(pv * 10);
-      document.getElementById('pvHundred').textContent = '$' + fmt(pv * 100);
-    });
 
     // Filters
     document.querySelectorAll('.filter').forEach(f => {
@@ -677,59 +789,101 @@
       });
     });
 
-    // Deposit / Withdraw
-    document.getElementById('depBtn').addEventListener('click', () => {
-      const amt = parseFloat(document.getElementById('depAmt').value);
-      if (!amt || amt <= 0) return;
-      balance += amt;
-      document.getElementById('depAmt').value = '';
-      save();
-      showToast('Deposited $' + fmt(amt));
-    });
-    document.getElementById('wdBtn').addEventListener('click', () => {
-      const amt = parseFloat(document.getElementById('wdAmt').value);
-      if (!amt || amt <= 0) return;
-      balance -= amt;
-      document.getElementById('wdAmt').value = '';
-      save();
-      showToast('Withdrew $' + fmt(amt));
-    });
+    function renderReview() {
+      const closed = trades.filter(t => t.status === 'closed');
+      document.getElementById('rTotal').textContent = trades.length;
+      const planYes = closed.filter(t => t.planFollowed === 'Yes').length;
+      document.getElementById('rPlan').textContent = closed.length ? Math.round((planYes / closed.length) * 100) + '%' : '—';
+      const avgR = closed.length ? closed.reduce((s,t) => s + t.resultR, 0) / closed.length : null;
+      document.getElementById('rAvgR').textContent = avgR !== null ? ((avgR > 0 ? '+' : '') + fmt(avgR) + 'R') : '—';
+      const wins = closed.filter(t => t.resultR > 0).length;
+      document.getElementById('rWin').textContent = closed.length ? Math.round((wins / closed.length) * 100) + '%' : '—';
 
-    // Export / Clear
+      // By setup
+      const setups = {};
+      closed.forEach(t => {
+        if (!setups[t.setup]) setups[t.setup] = { count:0, wins:0, r:0, plan:0 };
+        setups[t.setup].count++;
+        if (t.resultR > 0) setups[t.setup].wins++;
+        setups[t.setup].r += t.resultR;
+        if (t.planFollowed === 'Yes') setups[t.setup].plan++;
+      });
+      const setupEl = document.getElementById('bySetup');
+      const setupKeys = Object.keys(setups);
+      if (!setupKeys.length) {
+        setupEl.innerHTML = '<div class="empty">Need more closed trades</div>';
+      } else {
+        setupEl.innerHTML = setupKeys.map(s => {
+          const d = setups[s];
+          return `<div class="review-stat">
+            <span class="review-label">${s} (${d.count})</span>
+            <span class="review-value">${Math.round(d.wins/d.count*100)}% WR · ${d.r > 0 ? '+' : ''}${fmt(d.r/d.count)}R</span>
+          </div>`;
+        }).join('');
+      }
+
+      // Broke plan
+      const broke = closed.filter(t => t.planFollowed === 'No');
+      const brokeEl = document.getElementById('brokePlan');
+      if (!broke.length) {
+        brokeEl.innerHTML = '<div class="empty">No broken-plan trades yet — good</div>';
+      } else {
+        const avgBrokeR = broke.reduce((s,t) => s + t.resultR, 0) / broke.length;
+        brokeEl.innerHTML = `
+          <div class="review-stat"><span class="review-label">Times you broke plan</span><span class="review-value">${broke.length}</span></div>
+          <div class="review-stat"><span class="review-label">Avg R when broke plan</span><span class="review-value" style="color:var(--red)">${avgBrokeR > 0 ? '+' : ''}${fmt(avgBrokeR)}R</span></div>
+          <div style="font-size:12px;color:var(--text3);margin-top:8px">Most common emotion when breaking plan: ${
+            (() => {
+              const emos = {};
+              broke.forEach(t => { emos[t.emotion] = (emos[t.emotion]||0)+1; });
+              return Object.entries(emos).sort((a,b)=>b[1]-a[1])[0]?.[0] || '—';
+            })()
+          }</div>
+        `;
+      }
+
+      // By emotion
+      const emos = {};
+      closed.forEach(t => {
+        if (!emos[t.emotion]) emos[t.emotion] = { count:0, r:0 };
+        emos[t.emotion].count++;
+        emos[t.emotion].r += t.resultR;
+      });
+      const emoEl = document.getElementById('byEmotion');
+      const emoKeys = Object.keys(emos);
+      if (!emoKeys.length) {
+        emoEl.innerHTML = '<div class="empty">Need more data</div>';
+      } else {
+        emoEl.innerHTML = emoKeys.map(e => {
+          const d = emos[e];
+          return `<div class="review-stat">
+            <span class="review-label">${e} (${d.count})</span>
+            <span class="review-value">${d.r > 0 ? '+' : ''}${fmt(d.r/d.count)}R avg</span>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    // ========== SETTINGS ==========
     document.getElementById('exportBtn').addEventListener('click', () => {
-      const data = { balance, trades, exported: new Date().toISOString() };
+      const data = { trades, exported: new Date().toISOString() };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'tradejournal-backup.json';
+      a.download = 'process-journal-backup.json';
       a.click();
+      showToast('Exported');
     });
     document.getElementById('clearBtn').addEventListener('click', () => {
-      if (confirm('Clear all trades and reset balance?')) {
+      if (confirm('Clear ALL trades? This cannot be undone.')) {
         trades = [];
-        balance = 4;
         save();
         showToast('Data cleared');
       }
     });
 
-    // Simple view trade (close)
-    window.viewTrade = function(id) {
-      const t = trades.find(x => x.id === id);
-      if (!t || t.status === 'closed') return;
-      const pl = prompt('Enter P&L for this trade (e.g. 3.5 or -1):');
-      if (pl === null) return;
-      const num = parseFloat(pl);
-      if (isNaN(num)) return showToast('Invalid number');
-      t.pl = num;
-      t.status = 'closed';
-      balance += num;
-      save();
-      showToast('Trade closed');
-    };
-
-    // Init
-    updateUI();
+    // ========== INIT ==========
+    updateAll();
   </script>
 </body>
 </html>
