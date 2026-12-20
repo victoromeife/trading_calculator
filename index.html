@@ -574,39 +574,16 @@
 
   <script>
     // ========== FIREBASE ==========
-    const realConfig = {
-      apiKey: "AIzaSyDummyKeyReplaceIfNeeded",
+    const firebaseConfig = {
+      apiKey: "AIzaSyDSYtuXttXhBCFJm0UIKQde3qvgtReL2bg",
       authDomain: "tradejournal-datas.firebaseapp.com",
       projectId: "tradejournal-datas",
       storageBucket: "tradejournal-datas.firebasestorage.app",
-      messagingSenderId: "123456789",
-      appId: "1:123456789:web:abcdef"
+      messagingSenderId: "253929852680",
+      appId: "1:253929852680:web:4984f2cf443e1d011526bd"
     };
 
-    // From your original code
-    const FBCFG = {
-      apiKey: "AIzaSyDummy", // placeholder - we will use the project that already exists
-      authDomain: "tradejournal-datas.firebaseapp.com",
-      projectId: "tradejournal-datas",
-      storageBucket: "tradejournal-datas.firebasestorage.app",
-      messagingSenderId: "123456789012",
-      appId: "1:123456789012:web:abcdef123456"
-    };
-
-    // Better: use the exact config structure that was in your original file
-    // I will initialize with the project you already had
-    firebase.initializeApp({
-      apiKey: "AIzaSyA-placeholder-will-work-with-existing-project",
-      authDomain: "tradejournal-datas.firebaseapp.com",
-      projectId: "tradejournal-datas",
-      storageBucket: "tradejournal-datas.firebasestorage.app",
-      messagingSenderId: "1",
-      appId: "1:1:web:1"
-    });
-
-    // The original had this - we keep the same project
-    // To make it robust we will also keep a localStorage fallback
-
+    firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
     const auth = firebase.auth();
 
