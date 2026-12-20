@@ -487,8 +487,10 @@
       <!-- SETTINGS -->
       <div class="page" id="page-settings">
         <div class="card">
-          <div class="card-title">Data & Sync</div>
+          <div class="card-title">Account & Sync</div>
           <p style="font-size:13px;color:var(--text2);margin-bottom:14px" id="userInfo">Checking account…</p>
+          <button class="btn primary" id="googleSignInBtn" style="margin-bottom:10px;display:none">Sign in with Google</button>
+          <button class="btn ghost" id="signOutBtn" style="margin-bottom:10px;display:none">Sign out</button>
           <button class="btn primary" id="exportBtn" style="margin-bottom:10px">Export JSON Backup</button>
           <button class="btn ghost" id="clearBtn">Clear All Local + Cloud Data</button>
         </div>
@@ -497,7 +499,7 @@
           <p style="font-size:13px;color:var(--text2);line-height:1.65">
             This journal focuses on process, not profit chasing.<br><br>
             Track: Setup quality • Plan adherence • Emotion • Risk discipline • Lessons.<br><br>
-            Your data is saved to the cloud so you can open it on any phone or browser.
+            Sign in with the same Google account on phone and laptop to see the same trades everywhere.
           </p>
         </div>
       </div>
@@ -676,24 +678,51 @@
       // Cloud save happens per trade for reliability
     }
 
-    // ========== AUTH ==========
+    // ========== AUTH (Google) ==========
+    const googleProvider = new firebase.auth.GoogleAuthProvider();
+
     auth.onAuthStateChanged(async (user) => {
+      const signInBtn = document.getElementById('googleSignInBtn');
+      const signOutBtn = document.getElementById('signOutBtn');
+
       if (user) {
         userId = user.uid;
-        document.getElementById('userInfo').textContent = 'Signed in anonymously · ID: ' + user.uid.slice(0, 8) + '…';
+        const name = user.displayName || user.email || user.uid.slice(0, 8);
+        document.getElementById('userInfo').textContent = 'Signed in as ' + name;
+        signInBtn.style.display = 'none';
+        signOutBtn.style.display = 'block';
+        setSyncStatus('Syncing…', true);
         await loadFromCloud();
       } else {
-        // Sign in anonymously
+        userId = null;
+        isCloudReady = false;
+        document.getElementById('userInfo').textContent = 'Not signed in — trades stay on this device only. Sign in with Google to sync across phone & laptop.';
+        signInBtn.style.display = 'block';
+        signOutBtn.style.display = 'none';
+        setSyncStatus('Local only', false);
+        loadLocal();
+        updateAll();
+      }
+    });
+
+    document.getElementById('googleSignInBtn').addEventListener('click', async () => {
+      try {
+        await auth.signInWithPopup(googleProvider);
+      } catch (e) {
+        console.error(e);
+        // Fallback for mobile / blocked popups
         try {
-          await auth.signInAnonymously();
-        } catch (e) {
-          console.warn('Anonymous auth failed', e);
-          setSyncStatus('Local only', false);
-          document.getElementById('userInfo').textContent = 'Cloud unavailable — using this device only. Export regularly.';
-          loadLocal();
-          updateAll();
+          await auth.signInWithRedirect(googleProvider);
+        } catch (e2) {
+          showToast('Sign-in failed. Try again.');
+          console.error(e2);
         }
       }
+    });
+
+    document.getElementById('signOutBtn').addEventListener('click', async () => {
+      await auth.signOut();
+      showToast('Signed out');
     });
 
     // ========== CHIP & DIR ==========
